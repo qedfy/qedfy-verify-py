@@ -11,3 +11,16 @@ r = verify_receipt(receipt_hex, request)          # r.valid, r.verdict, r.signer
 verify_chain(items, min_depth=2)                  # items oldest-first, each with receipt_hex + request
 ```
 Install: `pip install qedfy-verify`. One dependency: `cryptography`.
+
+## Input lock for pools & counterparties (Require X-QEDFY-Receipt / HTTP 428)
+A receiving service accepts an order only with a valid ALLOW receipt bound to it:
+
+    import hashlib
+    from qedfy_verify import verify_qedfy_header, canonical
+    expected = canonical({"kind": "time_reserve_netting", "graph": {"unit": "USDC_micro", "reserve": o["reserve"], "floor": o["floor"], "scenarios": [[o["payout"]]]}})
+    req_sha = hashlib.sha256(expected.encode()).hexdigest()
+    r = verify_qedfy_header(request.headers.get("X-QEDFY-Receipt", ""), expected_req_sha256=req_sha)
+    if not (r.valid and r.verdict == "ALLOW"):
+        return make_response("", 428)   # + X-QEDFY-Challenge
+
+Non-custodial: the 0.25 USDC check fee goes to the node, never to this service.
