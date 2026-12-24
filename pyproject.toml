@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qedfy-verify"
+version = "0.1.0"
+description = "Offline verification of QEDFY M4CALL01 receipts, receipt chains and the HTTP 428 X-QEDFY-Receipt header (Ed25519, Intel TDX node)."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "QEDFY" }]
+keywords = ["qedfy", "x402", "receipt", "ed25519", "tee", "ai-agents", "treasury"]
+dependencies = ["cryptography>=41"]
+
+[project.urls]
+Homepage = "https://qedfy.com/verify.html"
+Source = "https://github.com/qedfy/qedfy-verify-py"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["qedfy_verify*"]
