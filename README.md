@@ -24,3 +24,8 @@ A receiving service accepts an order only with a valid ALLOW receipt bound to it
         return make_response("", 428)   # + X-QEDFY-Challenge
 
 Non-custodial: the 0.25 USDC check fee goes to the node, never to this service.
+
+## Canonical Discovery & Provenance
+- Gateway: `https://api.qedfy.com/v1/call` (307 -> Intel TDX enclave; use `curl -L`)
+- Manifests: `https://qedfy.com/.well-known/mcp.json` · `https://qedfy.com/.well-known/trust-proofs.json`
+- JSR: `@qedfy/verify@0.1.3` (18/18, Sigstore Rekor) · `@qedfy/guard@0.1.3` (18/18, Sigstore Rekor)
