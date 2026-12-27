@@ -1,5 +1,7 @@
 # qedfy-verify (Python)
 
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/qedfy/qedfy-verify-py) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/qedfy/qedfy-verify-py/badge)](https://scorecard.dev/viewer/?uri=github.com/qedfy/qedfy-verify-py)
+
 Offline verification of QEDFY `M4CALL01` receipts, receipt chains and the HTTP 428 `X-QEDFY-Receipt`
 header. Ed25519 signature by the Intel TDX node key, request/result binding, and `prev_receipt_sha256`
 chain continuity with `min_depth`. A receipt is a signed result for the inputs supplied — not permission
