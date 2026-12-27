@@ -2,6 +2,8 @@
 
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/qedfy/qedfy-verify-py) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/qedfy/qedfy-verify-py/badge)](https://scorecard.dev/viewer/?uri=github.com/qedfy/qedfy-verify-py)
 
+⭐ **If QEDFY is useful to you, please star this repository** — it helps other agent builders find it. Try a receipt check in your browser: https://qedfy.com/verify.html
+
 Offline verification of QEDFY `M4CALL01` receipts, receipt chains and the HTTP 428 `X-QEDFY-Receipt`
 header. Ed25519 signature by the Intel TDX node key, request/result binding, and `prev_receipt_sha256`
 chain continuity with `min_depth`. A receipt is a signed result for the inputs supplied — not permission
@@ -28,6 +30,13 @@ A receiving service accepts an order only with a valid ALLOW receipt bound to it
 Non-custodial: the 0.25 USDC check fee goes to the node, never to this service.
 
 ## Canonical Discovery & Provenance
-- Gateway: `https://api.qedfy.com/v1/call` (307 -> Intel TDX enclave; use `curl -L`)
+- Paid calls: the Intel TDX enclave `https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call`. After a payment is signed, re-send the same `PAYMENT-SIGNATURE` on 202/502/503/504 — never sign twice.
 - Manifests: `https://qedfy.com/.well-known/mcp.json` · `https://qedfy.com/.well-known/trust-proofs.json`
-- JSR: `@qedfy/verify@0.1.3` (18/18, Sigstore Rekor) · `@qedfy/guard@0.1.3` (18/18, Sigstore Rekor)
+- npm (provenance) and JSR: `@qedfy/guard@^0.1.6` · `@qedfy/verify@^0.1.5` · PyPI: `qedfy-mcp>=0.1.10`
+
+## Documentation
+
+- [FAQ](docs/FAQ.md) — what QEDFY checks, price, verdicts, receipts, “signed once, never twice”
+- [API reference](docs/API.md) — every exported function, type and option
+- [Troubleshooting](docs/TROUBLESHOOTING.md) — every error message and what to do
+- Spec for agents: https://qedfy.com/llms-full.txt · OpenAPI: https://qedfy.com/openapi.json
