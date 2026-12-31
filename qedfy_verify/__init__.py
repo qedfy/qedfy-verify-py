@@ -144,3 +144,72 @@ def verify_qedfy_header(header_value: str, *, expected_req_sha256=None, max_age_
             env = {"receipt_hex": s}
     return verify_receipt(env["receipt_hex"], env.get("request"), env.get("result"),
                           expected_req_sha256=expected_req_sha256, max_age_sec=max_age_sec, **opts)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# 0.1.1 — receiving-side lock with a typed recovery block (parity with @qedfy/verify 0.1.6 requireQedfyReceipt).
+QEDFY_CALL_URL = "https://api.qedfy.com/v1/call"
+
+
+def usdc_to_atoms(usdc) -> str:
+    """Exact USDC decimal string ("0.25") to atoms ("250000"); no floating point. Raises ValueError on a bad amount."""
+    import re
+    s = str(usdc)
+    m = re.fullmatch(r"(0|[1-9][0-9]{0,11})(?:\.([0-9]{1,6}))?", s)
+    if not m: raise ValueError("price_usdc must be a decimal USDC amount with at most 6 decimals: " + s)
+    atoms = int(m.group(1)) * 1_000_000 + int((m.group(2) or "").ljust(6, "0"))
+    if atoms <= 0: raise ValueError("price_usdc must be positive")
+    return str(atoms)
+
+
+def _atoms_or_none(usdc):
+    try: return usdc_to_atoms(usdc)
+    except ValueError: return None
+
+
+def build_challenge(order=None, *, expected_request=None, require_verdict="ALLOW", node_url=None, price_usdc="0.25",
+                    trusted_keys=QEDFY_NODE_KEYS) -> dict:
+    """The X-QEDFY-Challenge object, field for field as @qedfy/verify 0.1.6 builds it (incl. recovery_protocol)."""
+    expected = None
+    if expected_request is not None and order is not None:
+        er = expected_request(order); expected = er if isinstance(er, str) else canonical(er)
+    c = {"v": "QEDFY-CHALLENGE-v1", "node_url": (node_url or QEDFY_NODE_URL) + "/v1/call", "price_usdc": price_usdc,
+         "required_verdict": require_verdict, "trusted_keys": list(trusted_keys)}
+    if expected is not None:
+        c["expected_req_sha256"] = hashlib.sha256(expected.encode()).hexdigest(); c["canonical_request"] = expected
+    c["header"] = "X-QEDFY-Receipt (Evidence Envelope v1)"
+    c["recovery_protocol"] = {
+        "v": "QEDFY-RECOVERY-v1", "flow": ["428", "402", "M4CALL01", "retry"], "gateway": QEDFY_CALL_URL,
+        "direct": c["node_url"], "issuer": list(trusted_keys)[0], "price_atoms": _atoms_or_none(price_usdc),
+        "network": "eip155:8453", "pay_for": "canonical_request" if expected is not None else "your own order request",
+        "retry_header": "X-QEDFY-Receipt", "required_verdict": require_verdict}
+    return c
+
+
+def require_qedfy_receipt(header_value, order=None, *, expected_request=None, require_verdict="ALLOW", node_url=None,
+                          price_usdc="0.25", trusted_keys=QEDFY_NODE_KEYS, max_age_sec=300, **opts) -> dict:
+    """Accept an order only with a valid QEDFY receipt that covers it. Returns {"ok": True, ...} or an HTTP 428 answer:
+    {"ok": False, "status": 428, "headers": {"X-QEDFY-Challenge": ..., "Content-Type": ...}, "body": {...}}.
+    Use it in any framework (FastAPI, Flask, Django): copy status, headers and body into the response."""
+    ch = build_challenge(order, expected_request=expected_request, require_verdict=require_verdict, node_url=node_url,
+                         price_usdc=price_usdc, trusted_keys=trusted_keys)
+
+    def fail(error, reasons):
+        return {"ok": False, "status": 428, "headers": {"X-QEDFY-Challenge": json.dumps(ch, separators=(",", ":"), ensure_ascii=False),
+                "Content-Type": "application/json"}, "body": {"error": error, "reasons": reasons, "challenge": ch}}
+    if not header_value: return fail("QEDFY receipt required", ["no X-QEDFY-Receipt header"])
+    try:
+        s = header_value.strip()
+        env = json.loads(s) if s.startswith("{") else json.loads(base64.urlsafe_b64decode(s + "=" * (-len(s) % 4)).decode())
+        if not isinstance(env, dict) or "receipt_hex" not in env: raise ValueError("no receipt_hex")
+    except Exception as e:
+        return fail("bad X-QEDFY-Receipt", [str(e)])
+    exp = ch.get("canonical_request")
+    if exp is not None and env.get("request") is not None and _as_text(env.get("request")) != exp:
+        return fail("receipt covers a different order", ["request differs from this order"])
+    v = verify_receipt(env["receipt_hex"], env.get("request"), env.get("result"), trusted_keys=trusted_keys,
+                       expected_req_sha256=ch.get("expected_req_sha256"), max_age_sec=max_age_sec, **opts)
+    reasons = list(v.reasons)
+    if v.valid and v.verdict != require_verdict: reasons.append("verdict " + str(v.verdict))
+    if reasons: return fail("QEDFY receipt not accepted", reasons)
+    return {"ok": True, "verdict": v.verdict, "receipt_sha256": v.receipt_sha256, "payer": v.fields.payer}

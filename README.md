@@ -29,6 +29,19 @@ A receiving service accepts an order only with a valid ALLOW receipt bound to it
 
 Non-custodial: the 0.25 USDC check fee goes to the node, never to this service.
 
+## 0.1.1: answer 428 with a recovery block (parity with @qedfy/verify 0.1.6)
+
+```python
+from qedfy_verify import require_qedfy_receipt
+
+out = require_qedfy_receipt(request.headers.get("X-QEDFY-Receipt"), order,
+                            expected_request=lambda o: {"kind": "backing_roots", "graph": o})
+if not out["ok"]:
+    return Response(json.dumps(out["body"]), status_code=out["status"], headers=out["headers"])  # HTTP 428
+```
+
+The 428 `X-QEDFY-Challenge` is byte-for-byte the same as the one `@qedfy/verify` 0.1.6 (JavaScript) produces. A cross-language test pins this. It includes `recovery_protocol` (`428 -> 402 -> M4CALL01 -> retry`, `https://api.qedfy.com/v1/call`, issuer, `price_atoms: "250000"`), so an agent can pass the door unattended. `usdc_to_atoms("0.25") == "250000"` uses exact decimal arithmetic. Releases now go through PyPI Trusted Publishing (OIDC) with PEP 740 attestations.
+
 ## Canonical Discovery & Provenance
 - Paid calls: the Intel TDX enclave `https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call`. After a payment is signed, re-send the same `PAYMENT-SIGNATURE` on 202/502/503/504 — never sign twice.
 - Manifests: `https://qedfy.com/.well-known/mcp.json` · `https://qedfy.com/.well-known/trust-proofs.json`

@@ -1,0 +1,50 @@
+{
+ "source": "@qedfy/verify 0.1.6 (dist/esm, commit 33b3702e)",
+ "cases": [
+  {
+   "name": "default",
+   "opts": {},
+   "order": null,
+   "er": false,
+   "header": "{\"v\":\"QEDFY-CHALLENGE-v1\",\"node_url\":\"https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call\",\"price_usdc\":\"0.25\",\"required_verdict\":\"ALLOW\",\"trusted_keys\":[\"ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660\"],\"header\":\"X-QEDFY-Receipt (Evidence Envelope v1)\",\"recovery_protocol\":{\"v\":\"QEDFY-RECOVERY-v1\",\"flow\":[\"428\",\"402\",\"M4CALL01\",\"retry\"],\"gateway\":\"https://api.qedfy.com/v1/call\",\"direct\":\"https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call\",\"issuer\":\"ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660\",\"price_atoms\":\"250000\",\"network\":\"eip155:8453\",\"pay_for\":\"your own order request\",\"retry_header\":\"X-QEDFY-Receipt\",\"required_verdict\":\"ALLOW\"}}"
+  },
+  {
+   "name": "custom",
+   "opts": {
+    "priceUsdc": "1.5",
+    "requireVerdict": "BLOCK",
+    "nodeUrl": "https://enclave.example",
+    "trustedKeys": [
+     "abababababababababababababababababababababababababababababababab"
+    ]
+   },
+   "order": null,
+   "er": false,
+   "header": "{\"v\":\"QEDFY-CHALLENGE-v1\",\"node_url\":\"https://enclave.example/v1/call\",\"price_usdc\":\"1.5\",\"required_verdict\":\"BLOCK\",\"trusted_keys\":[\"abababababababababababababababababababababababababababababababab\"],\"header\":\"X-QEDFY-Receipt (Evidence Envelope v1)\",\"recovery_protocol\":{\"v\":\"QEDFY-RECOVERY-v1\",\"flow\":[\"428\",\"402\",\"M4CALL01\",\"retry\"],\"gateway\":\"https://api.qedfy.com/v1/call\",\"direct\":\"https://enclave.example/v1/call\",\"issuer\":\"abababababababababababababababababababababababababababababababab\",\"price_atoms\":\"1500000\",\"network\":\"eip155:8453\",\"pay_for\":\"your own order request\",\"retry_header\":\"X-QEDFY-Receipt\",\"required_verdict\":\"BLOCK\"}}"
+  },
+  {
+   "name": "bad_price",
+   "opts": {
+    "priceUsdc": "free"
+   },
+   "order": null,
+   "er": false,
+   "header": "{\"v\":\"QEDFY-CHALLENGE-v1\",\"node_url\":\"https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call\",\"price_usdc\":\"free\",\"required_verdict\":\"ALLOW\",\"trusted_keys\":[\"ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660\"],\"header\":\"X-QEDFY-Receipt (Evidence Envelope v1)\",\"recovery_protocol\":{\"v\":\"QEDFY-RECOVERY-v1\",\"flow\":[\"428\",\"402\",\"M4CALL01\",\"retry\"],\"gateway\":\"https://api.qedfy.com/v1/call\",\"direct\":\"https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call\",\"issuer\":\"ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660\",\"price_atoms\":null,\"network\":\"eip155:8453\",\"pay_for\":\"your own order request\",\"retry_header\":\"X-QEDFY-Receipt\",\"required_verdict\":\"ALLOW\"}}"
+  },
+  {
+   "name": "bound",
+   "opts": {},
+   "order": {
+    "assets": {
+     "a": 1
+    },
+    "z": [
+     1,
+     2
+    ]
+   },
+   "er": true,
+   "header": "{\"v\":\"QEDFY-CHALLENGE-v1\",\"node_url\":\"https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call\",\"price_usdc\":\"0.25\",\"required_verdict\":\"ALLOW\",\"trusted_keys\":[\"ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660\"],\"expected_req_sha256\":\"e9b57c4c1162c9b518ad295b3039e34ce3dc3be6ec5a6967b81322afafcdb177\",\"canonical_request\":\"{\\\"graph\\\":{\\\"assets\\\":{\\\"a\\\":1},\\\"z\\\":[1,2]},\\\"kind\\\":\\\"backing_roots\\\"}\",\"header\":\"X-QEDFY-Receipt (Evidence Envelope v1)\",\"recovery_protocol\":{\"v\":\"QEDFY-RECOVERY-v1\",\"flow\":[\"428\",\"402\",\"M4CALL01\",\"retry\"],\"gateway\":\"https://api.qedfy.com/v1/call\",\"direct\":\"https://p8090.m357.opf-mainnet-rofl-35.rofl.app/v1/call\",\"issuer\":\"ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660\",\"price_atoms\":\"250000\",\"network\":\"eip155:8453\",\"pay_for\":\"canonical_request\",\"retry_header\":\"X-QEDFY-Receipt\",\"required_verdict\":\"ALLOW\"}}"
+  }
+ ]
+}

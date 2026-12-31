@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qedfy-verify"
-version = "0.1.0"
+version = "0.1.1"
 description = "Offline verification of QEDFY M4CALL01 receipts, receipt chains and the HTTP 428 X-QEDFY-Receipt header (Ed25519, Intel TDX node)."
 readme = "README.md"
 requires-python = ">=3.9"
